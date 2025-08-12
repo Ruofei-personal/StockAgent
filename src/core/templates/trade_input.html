@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票交易助手</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #fff;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .examples {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .examples h3 {
+            margin-top: 0;
+            color: #fff;
+        }
+        .example {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 8px 0;
+            font-family: monospace;
+        }
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .success {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid #4caf50;
+        }
+        .error {
+            background: rgba(244, 67, 54, 0.2);
+            border-left: 4px solid #f44336;
+        }
+        .loading {
+            text-align: center;
+            color: #fff;
+        }
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #fff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📈 股票交易助手</h1>
+        
+        <div class="examples">
+            <h3>💡 输入示例：</h3>
+            <div class="example">我在200美元买了1股谷歌股票</div>
+            <div class="example">卖出2股苹果，价格180美元</div>
+            <div class="example">买入3股特斯拉，每股150美元</div>
+            <div class="example">我以100美元的价格卖出了5股微软</div>
+        </div>
+
+        <div class="input-group">
+            <label for="tradeInput">请用自然语言描述你的交易：</label>
+            <textarea id="tradeInput" placeholder="例如：我在200美元买了1股谷歌股票"></textarea>
+        </div>
+
+        <button onclick="submitTrade()" id="submitBtn">🚀 提交交易</button>
+
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        async function submitTrade() {
+            const input = document.getElementById('tradeInput').value.trim();
+            if (!input) {
+                alert('请输入交易描述');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const resultDiv = document.getElementById('result');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = '处理中...';
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>正在解析交易信息...</div>';
+
+            try {
+                const response = await fetch('/api/parse-trade', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: input })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ 交易解析成功！</h3>
+                        <p><strong>股票代码:</strong> ${data.trade.ticker}</p>
+                        <p><strong>交易类型:</strong> ${data.trade.action === 'BUY' ? '买入' : '卖出'}</p>
+                        <p><strong>数量:</strong> ${data.trade.qty} 股</p>
+                        <p><strong>价格:</strong> $${data.trade.price}</p>
+                        <p><strong>时间:</strong> ${new Date().toLocaleString('zh-CN')}</p>
+                        <hr>
+                        <p><strong>解析结果:</strong> ${data.analysis}</p>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <h3>❌ 解析失败</h3>
+                        <p>${data.error}</p>
+                        <p>请尝试重新描述你的交易，或者参考上面的示例格式。</p>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <h3>❌ 网络错误</h3>
+                    <p>请检查网络连接后重试。</p>
+                    <p>错误详情: ${error.message}</p>
+                `;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '🚀 提交交易';
+            }
+        }
+
+        // 回车键提交
+        document.getElementById('tradeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                submitTrade();
+            }
+        });
+    </script>
+</body>
+</html>

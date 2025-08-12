@@ -1,0 +1,38 @@
+{
+  "positions": {
+    "GOOGL": {
+      "qty": 402.0,
+      "avg_cost": 200.0
+    }
+  },
+  "trades": [
+    {
+      "action": "BUY",
+      "ticker": "GOOGL",
+      "qty": 1.0,
+      "price": 200.0,
+      "ts": "2025-08-12T23:20:00Z"
+    },
+    {
+      "action": "BUY",
+      "ticker": "GOOGL",
+      "qty": 1.0,
+      "price": 200.0,
+      "ts": "2025-08-12T23:20:01Z"
+    },
+    {
+      "action": "BUY",
+      "ticker": "GOOGL",
+      "qty": 200.0,
+      "price": 200.0,
+      "ts": "2025-08-12T23:33:00Z"
+    },
+    {
+      "action": "BUY",
+      "ticker": "GOOGL",
+      "qty": 200.0,
+      "price": 200.0,
+      "ts": "2025-08-12T23:33:08Z"
+    }
+  ]
+}
